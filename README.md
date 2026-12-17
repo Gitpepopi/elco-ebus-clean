@@ -71,6 +71,22 @@ The standalone web dashboard now supports independently configured wall-sensor M
 - Gateway statistics and a diagnostic snapshot of named boiler and energy-manager messages.
 - Strict allowlist of named read/find commands and info. Raw HEX, write commands and arbitrary definitions are disabled.
 
+## Community projects and CSV configuration sources
+
+This project builds on the work of the open-source eBUS community. The original ELCO research installation used externally sourced ebusd CSV message definitions as a starting point, alongside installation-specific adaptations and measurements. We gratefully acknowledge the community's protocol research and configuration work.
+
+Relevant upstream configuration projects and resources:
+
+- [ebusd](https://github.com/john30/ebusd) — the underlying eBUS communication daemon.
+- [ysard/ebusd_configuration_chaffoteaux_bridgenet](https://github.com/ysard/ebusd_configuration_chaffoteaux_bridgenet) — BridgeNet protocol research and CSV message definitions for Chaffoteaux and related systems.
+- [wrongisthenewright/ebusd-configuration-ariston-bridgenet](https://github.com/wrongisthenewright/ebusd-configuration-ariston-bridgenet) — Ariston BridgeNet CSV definitions and configuration research relevant to ELCO and Chaffoteaux.
+
+The exact source files, upstream revisions and local modifications used in the original installation have not yet been individually catalogued. These links acknowledge relevant community work; they do not imply that every original CSV file came from both repositories or that all definitions are compatible with ELCO.
+
+Third-party CSV files are not included in this repository. Obtain them from their original repositories and consult their respective license terms. The MIT license of this project applies to its own distributed code, not to externally sourced configurations.
+
+Our aim is to complement these community projects through ELCO-specific field observations, standalone diagnostics, MQTT room-temperature integration and research into boiler short cycling, rather than compete with or replace them.
+
 ## Quick start (Linux, Python 3.10+)
 
 Run only on a trusted host. A configured ebusd instance with its TCP command interface available is required. This project is not ebusd or an ebusd configuration distribution.
