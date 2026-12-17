@@ -1,0 +1,26 @@
+{
+  "mqtt_host": "127.0.0.1",
+  "mqtt_port": 1883,
+  "boiler_interval_seconds": 60,
+  "max_room_age_seconds": 900,
+  "remocon_connected": false,
+  "primary_room": "Living Room",
+  "rooms": [
+    {
+      "name": "Living Room",
+      "topic": "zigbee2mqtt/Living Room TRV",
+      "wall_topic": "zigbee2mqtt/Living Room Wall Sensor"
+    },
+    {
+      "name": "Bedroom",
+      "topic": "zigbee2mqtt/Bedroom TRV",
+      "wall_topic": "zigbee2mqtt/Bedroom Wall Sensor"
+    },
+    {
+      "name": "Office",
+      "topic": "zigbee2mqtt/Office TRV",
+      "wall_topic": "zigbee2mqtt/Office Wall Sensor"
+    }
+  ],
+  "max_wall_age_seconds": 900
+}

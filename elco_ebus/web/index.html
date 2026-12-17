@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f19">
+<meta name="color-scheme" content="dark">
+<title>ELCO eBUS · Heating diagnostics</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#edf4fb;background:#090f19;--bg:#090f19;--card:#151e2b;--line:#263547;--muted:#90a3bb;--blue:#66caff;--orange:#ffb879;--green:#73e0ba;--red:#ff9696}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:radial-gradient(ellipse 70% 28% at 65% -5%,#1a3251 0%,transparent 100%),var(--bg)}button{font:inherit;color:inherit}a{color:inherit;text-decoration:none}.page{width:min(1200px,100%);margin:0 auto;padding:26px 26px 48px}.header{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:30px}.brand{display:flex;gap:13px;align-items:center}.mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#3979a5,#152b45);box-shadow:0 8px 28px #2078b32c;display:grid;place-items:center;font-size:23px}.brandname{font-size:20px;font-weight:800;letter-spacing:-.6px}.strap{color:var(--muted);font-size:12px;margin-top:3px}.headerRight{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.chip{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;background:#172433;border:1px solid #2c4054;border-radius:999px;font-size:11px;color:#b2c2d2;font-weight:700}.dot{width:7px;height:7px;background:var(--muted);border-radius:50%;display:inline-block}.dot.ok{background:var(--green);box-shadow:0 0 0 3px #73e0ba16}.dot.no{background:var(--red)}.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 16px}.heading h2{font-size:19px;letter-spacing:-.3px;margin:0}.secondary{font-size:12px;color:var(--muted)}.topgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.panel{background:linear-gradient(155deg,#182537 0%,#111b28 90%);border:1px solid #2c3e53;border-radius:23px;box-shadow:0 9px 26px #00000020;overflow:hidden}.hero{padding:24px;position:relative;min-height:240px}.hero:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#3d91c015;right:-80px;top:-92px;pointer-events:none}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.45px;color:#97b0c9;font-weight:800}.statusrow{display:flex;align-items:center;gap:10px;margin:13px 0 5px}.statusicon{width:45px;height:45px;border-radius:15px;background:#23374b;display:grid;place-items:center;font-size:23px}.statusmain{font-size:28px;letter-spacing:-.8px;font-weight:850}.statehelp{font-size:12px;color:var(--muted);margin-top:8px}.metricline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:27px}.metric{border-top:1px solid #324359;padding-top:13px;min-width:0}.metric label{display:block;font-size:11px;color:#94a8c0;margin-bottom:6px}.metric strong{font-size:21px;letter-spacing:-.7px;white-space:nowrap}.metric small{color:var(--muted);font-size:11px;margin-left:3px}.roomhero{padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}.roomhero .temper{font-size:66px;line-height:1.1;font-weight:850;letter-spacing:-3.5px;margin:10px 0 4px}.roomhero .temper small{font-size:26px;letter-spacing:0;color:#b0c5d7}.target{font-size:13px;color:#a7bad0}.temperature-track{height:7px;background:#293b4c;border-radius:20px;overflow:hidden;margin-top:18px}.temperature-track span{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#61b7f9,#7ce2bb);transition:width .5s ease}.roomherofooter{border-top:1px solid #2c3e53;padding-top:13px;display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}.stat{background:#111b29;border:1px solid #26364a;border-radius:17px;padding:17px 18px}.stat span{display:block;font-size:11px;color:#9aacc1}.stat strong{display:block;font-size:22px;margin-top:8px;letter-spacing:-.5px}.roomsheading{margin-top:35px}.roomgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.roomcard{background:linear-gradient(160deg,#172231,#121c29);border:1px solid #29394d;border-radius:20px;padding:19px;min-width:0;transition:border-color .15s,transform .15s}.roomcard.heating{border-color:#77573c;background:linear-gradient(145deg,#2a241f,#171e29 65%)}.roomcard.stale{border-color:#695055}.roomtop{display:flex;justify-content:space-between;align-items:center;gap:10px}.roomtitle{font-weight:800;font-size:15px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.pill{font-size:10px;white-space:nowrap;padding:6px 8px;border-radius:99px;color:#a9bfce;background:#263648;font-weight:800}.pill.hot{background:#60402e;color:#ffca9f}.pill.old{background:#57333b;color:#ffb6be}.roomreading{font-size:38px;font-weight:850;letter-spacing:-1.5px;margin:22px 0 2px}.roomreading small{font-size:17px;color:#acbfd1;letter-spacing:0}.setpoint{font-size:12px;color:#9badc0}.track{height:5px;border-radius:8px;background:#28394b;margin-top:16px;overflow:hidden}.track>div{height:100%;background:linear-gradient(90deg,#56b5fd,#72dcbb);border-radius:8px;transition:width .4s}.roomcard.heating .track>div{background:linear-gradient(90deg,#ff9d67,#ffd08d)}.roommeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:#91a5b9}.roommeta span{white-space:nowrap}.roombottom{border-top:1px solid #2a394a;margin-top:14px;padding-top:11px;display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#92a6b9}.diag{margin-top:30px;background:#101b29;border:1px solid #28394e;border-radius:17px;padding:18px 20px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.diagTitle{font-size:12px;font-weight:800}.diagInfo{font-size:11px;color:var(--muted);margin-top:5px}.warningText{color:#ffba91}.errorbar{color:#ffb7b7;background:#3d222b;border:1px solid #814451;border-radius:12px;padding:12px 15px;margin:0 0 20px;font-size:12px;display:none}.footer{text-align:center;font-size:11px;color:#6f8298;margin-top:30px}.bottomnav{display:none}.skeleton{padding:25px;color:#9bb0c7;background:#131f2c;border-radius:18px;border:1px solid #293a50;grid-column:1/-1}.mono{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.roomgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.topgrid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.page{padding:18px 15px 103px}.header{margin-bottom:23px}.mark{width:42px;height:42px;border-radius:13px}.brandname{font-size:19px}.headerRight{gap:5px}.headerRight .chip{padding:7px 9px;font-size:10px}.topgrid{grid-template-columns:1fr;gap:12px}.hero,.roomhero{padding:20px;min-height:auto}.statusmain{font-size:27px}.metricline{margin-top:24px}.metric strong{font-size:19px}.roomhero .temper{font-size:55px}.roomhero{gap:6px}.roomherofooter{margin-top:15px}.stats{gap:9px;margin-top:11px}.stat{padding:14px}.stat strong{font-size:20px}.roomgrid{grid-template-columns:1fr;gap:10px}.roomcard{padding:17px 19px}.roomreading{font-size:36px;margin-top:15px}.roomsheading{margin-top:27px}.diag{margin-top:23px}.bottomnav{position:fixed;bottom:0;left:0;right:0;padding:11px 24px max(11px,env(safe-area-inset-bottom));background:#0d1724f2;border-top:1px solid #304257;backdrop-filter:blur(18px);display:flex;justify-content:space-around;z-index:10}.bottomnav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#a5b8ca}.bottomnav b{font-size:20px;font-weight:500}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* ELCO CONTROL — RESPONSIVE NAVIGATION */
+.elco-topnav{
+ display:flex;
+ justify-content:center;
+ gap:8px;
+ margin:0 0 25px;
+ padding:9px;
+ background:#111e2c;
+ border:1px solid #2c4054;
+ border-radius:17px;
+}
+.elco-topnav a{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:9px;
+ flex:1;
+ padding:13px 12px;
+ border-radius:12px;
+ font-size:13px;
+ font-weight:750;
+ color:#a5b8ca;
+ transition:background .2s,color .2s;
+}
+.elco-topnav a:hover{
+ background:#22374b;
+ color:#edf4fb;
+}
+.elco-topnav a.active{
+ background:#243e55;
+ color:#66caff;
+}
+.elco-topnav .navicon{
+ font-size:19px;
+ line-height:1;
+}
+@media(max-width:620px){
+ .elco-topnav{display:none}
+ .bottomnav a.active{color:#66caff}
+}
+
+</style>
+
+<style>
+.elco-delta-top {margin-top:12px}
+.elco-delta-top .stat {width:100%}
+@media(min-width:621px){
+  .elco-delta-top {grid-column:1/-1}
+}
+</style>
+
+<style>
+.salon-dual {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ align-items:center;
+ gap:12px;
+}
+.salon-label {
+ color:#9bafc5;
+ font-size:11px;
+ font-weight:700;
+ margin-bottom:7px;
+}
+.salon-sonoff {
+ border-left:1px solid #34465b;
+ padding-left:18px;
+}
+.sonoff-reading {
+ font-size:clamp(23px,3vw,38px);
+ font-weight:800;
+ white-space:nowrap;
+}
+@media(max-width:620px){
+ .metricline{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  row-gap:14px;
+ }
+ .metric strong{font-size:18px}
+ .roomhero .temper{font-size:42px}
+ .sonoff-reading{font-size:27px}
+ .salon-sonoff{padding-left:12px}
+}
+</style>
+
+<!-- ELCO_TRV_CIRCLES_V1 -->
+<style>
+.roomgrid {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:24px;
+ justify-items:center;
+}
+.trv-circle {
+ box-sizing:border-box;
+ width:100%;
+ max-width:310px;
+ aspect-ratio:1/1;
+ border-radius:50%;
+ border:2px solid #405671;
+ background:radial-gradient(circle at 45% 38%,
+   #213348 0%,#172434 65%,#101b29 100%);
+ color:#edf4fb;
+ padding:25px 22px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ gap:5px;
+ overflow:hidden;
+}
+.trv-circle.heating {
+ border-color:#dc995f;
+ box-shadow:0 0 22px #dc995f19;
+ background:radial-gradient(circle at 45% 38%,
+   #342b27 0%,#22232b 65%,#171d28 100%);
+}
+.trv-circle.stale {
+ border-color:#795260;
+ opacity:.78;
+}
+.trv-name {
+ font-size:17px;
+ font-weight:800;
+ max-width:94%;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.trv-circle .pill {
+ font-size:10px;
+ padding:4px 10px;
+}
+.trv-caption {
+ font-size:10px;
+ color:#9fb4ca;
+ letter-spacing:1px;
+ margin-top:6px;
+}
+.trv-current {
+ font-size:39px;
+ font-weight:800;
+ line-height:1.08;
+ white-space:nowrap;
+}
+.trv-current small {
+ font-size:16px;
+}
+.trv-target {
+ font-size:14px;
+ color:#c0d0df;
+}
+.trv-target b {
+ color:#edf4fb;
+}
+.trv-circle.heating .trv-target b {
+ color:#f0b27e;
+}
+.trv-track {
+ width:72%;
+ max-width:190px;
+ height:5px;
+ margin:5px 0;
+}
+.trv-source,.trv-age {
+ font-size:11px;
+ color:#a9bbd0;
+}
+.trv-footer {
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+ font-size:11px;
+ color:#b9cada;
+ margin-top:4px;
+}
+@media(max-width:900px) {
+ .roomgrid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+@media(max-width:620px) {
+ .roomgrid {
+  grid-template-columns:1fr;
+  gap:18px;
+ }
+ .trv-circle {
+  width:min(100%,300px);
+ }
+}
+</style>
+
+
+<!-- ELCO_TRV_MOBILE_COMPACT_V1 -->
+<style>
+@media(max-width:620px) {
+ .roomgrid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  justify-items:center;
+ }
+ .trv-circle {
+  width:100%;
+  max-width:175px;
+  aspect-ratio:1;
+  padding:12px 8px;
+  gap:2px;
+  border-width:2px;
+ }
+ .trv-name {
+  font-size:13px;
+ }
+ .trv-circle .pill {
+  font-size:9px;
+  padding:2px 7px;
+ }
+ .trv-caption {
+  font-size:8px;
+  margin-top:2px;
+ }
+ .trv-current {
+  font-size:25px;
+ }
+ .trv-current small {
+  font-size:11px;
+ }
+ .trv-target {
+  font-size:11px;
+ }
+ .trv-track {
+  height:3px;
+  margin:3px 0;
+ }
+ .trv-source,
+ .trv-age {
+  font-size:9px;
+ }
+ .trv-footer {
+  font-size:9px;
+  gap:5px;
+  margin-top:2px;
+ }
+}
+</style>
+
+<style>
+/* ELCO_TRV_CONTROL_UI_V1 */
+.trv-circle { cursor:pointer; }
+.trv-circle:focus-visible {
+ outline:3px solid #67bafb;
+ outline-offset:4px;
+}
+.trv-dialog {
+ width:min(440px,calc(100vw - 28px));
+ max-height:90vh;
+ overflow:auto;
+ border:1px solid #415770;
+ border-radius:22px;
+ background:#172434;
+ color:#edf4fb;
+ padding:24px;
+ box-shadow:0 20px 70px #0009;
+}
+.trv-dialog::backdrop {
+ background:#030914c9;
+ backdrop-filter:blur(5px);
+}
+.trv-dialog-head {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+}
+.trv-dialog button {
+ cursor:pointer;
+}
+.trv-close,.trv-adjust {
+ border:1px solid #40566d;
+ background:#24374b;
+ color:#edf4fb;
+ border-radius:50%;
+ width:46px;
+ height:46px;
+ font-size:24px;
+}
+.trv-dialog-temp {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:22px;
+ margin:24px 0;
+}
+.trv-dialog-value {
+ font-size:38px;
+ font-weight:800;
+ min-width:130px;
+ text-align:center;
+}
+.trv-slider {
+ width:100%;
+ accent-color:#69baf2;
+ margin:16px 0;
+}
+.trv-dialog-note {
+ font-size:12px;
+ color:#a8bad0;
+ line-height:1.6;
+}
+</style>
+
+<style id="elco-nav-fix-v11">
+.bottomnav {
+    grid-template-columns: repeat(4, minmax(0,1fr));
+}
+.bottomnav a, body > nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    font-size: 11px;
+}
+.bottomnav a b, body > nav a b {
+    font-size: 21px;
+    line-height: 26px;
+}
+</style>
+<style>/* ELCO_UI_SIMPLE_V1 */
+.trv-circle{gap:4px;padding:18px 14px;max-width:310px}
+.trv-caption{margin-top:0;font-size:10px;letter-spacing:0}
+.trv-setrow{display:flex;align-items:center;justify-content:center;gap:8px}
+.trv-setrow button{background:#203449;border:1px solid #405671;border-radius:10px;color:#edf4fb;width:32px;height:32px;font-size:21px;cursor:pointer}
+.trv-readings{display:grid;grid-template-columns:1fr 1fr;width:72%;padding-top:7px;margin-top:3px;border-top:1px solid #405671}
+.trv-readings>div+div{border-left:1px solid #405671}
+.trv-readings strong{display:block;font-size:21px}.trv-readings small{display:block;font-size:10px;color:#a9bbd0}.trv-readings .humidity{color:#76c8ff}
+@media(max-width:620px){.roomgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px}.trv-circle{max-width:280px;min-height:230px;padding:12px 8px;gap:4px}.trv-current{font-size:28px}.trv-setrow{gap:4px}.trv-setrow button{width:26px;height:26px;font-size:17px}.trv-readings{padding-top:3px;margin-top:0}.trv-readings strong{font-size:16px}.trv-readings small{font-size:9px}.trv-footer{margin:0}.trv-caption{font-size:9px}}
+</style>
+<style>@media(max-width:480px){.roomgrid{grid-template-columns:1fr}.trv-circle{width: min(100%,260px);max-width:260px;min-height:260px}.trv-current{font-size:35px}.trv-setrow button{width:34px;height:34px}.trv-readings strong{font-size:20px}.trv-caption{font-size:10px}.trv-target{font-size:13px}} .elco-topnav a{min-width:0;text-align:center} .bottomnav a{text-align:center;max-width:28%}</style></head>
+<body>
+<div class="page" id="top">
+ <header class="header"><div class="brand"><div class="mark">♨</div><div><div class="brandname">ELCO <span style="color:var(--blue)">eBUS</span></div><div class="strap">Read-only heating diagnostics</div></div></div><div class="headerRight"><span class="chip"><span id="ebusDot" class="dot"></span>eBUS</span><span class="chip"><span id="mqttDot" class="dot"></span>MQTT</span></div></header>
+ <nav class="elco-topnav" aria-label="Main navigation">
+<a href="/" class="active"><span class="navicon">⌂</span>Overview</a>
+<a href="#roomSection">Rooms</a>
+<a href="/diagnostics"><span class="navicon">↗</span>Diagnostics</a></nav>
+<div id="modeNotice" class="diag" style="margin:0 0 16px" role="status">Waiting for data</div><div class="errorbar" id="error" role="alert"></div>
+ <section id="boilerSection"><div class="heading"><h2>Boiler information</h2><span class="secondary" id="lastUpdate">Waiting for data</span></div><div class="topgrid">
+  <article class="panel hero"><div class="eyebrow">ELCO boiler</div><div class="statusrow"><div class="statusicon" id="boilerIcon">♨</div><div class="statusmain" id="boilerStatus">Connecting…</div></div><div class="statehelp" id="boilerDetail">eBUS telemetry</div><div class="metricline"><div class="metric"><label>Burner power</label><strong id="power" class="mono">—</strong></div><div class="metric"><label>CH flow</label><strong id="flow" class="mono">—</strong></div><div class="metric"><label>CH return</label><strong id="return" class="mono">—</strong></div>
+<div class="metric"><label>Temperature difference ΔT</label>
+<strong id="delta" class="mono">—</strong></div>
+<div class="metric"><label>DHW temperature</label>
+<strong id="dhwCurrent" class="mono">—</strong></div>
+<div class="metric"><label>DHW setpoint</label>
+<strong id="dhwTarget" class="mono">—</strong></div>
+</div>
+<!-- ELCO_PUMP_IN_BOILER_V1 -->
+<div class="metric">
+ <label>CH pump</label>
+ <strong id="pump" class="mono">—</strong>
+</div>
+</article>
+  
+<article class="panel roomhero"><div><div class="eyebrow">Room temperature</div>
+<!-- ELCO_LAYOUT_V04 -->
+<div class="salon-dual">
+  <div>
+    <div class="salon-label">REMOCON</div>
+    <div class="temper mono" id="remocon">—<small>°C</small></div>
+  </div>
+  <div class="salon-sonoff">
+    <div class="salon-label" id="primaryLabel">WALL SENSOR</div>
+    <div class="sonoff-reading mono" id="primaryTrv">—</div>
+    <div class="salon-label">Zigbee2MQTT</div>
+  </div>
+</div>
+<div class="target">ELCO Z1 setpoint: <strong id="z1">—</strong></div><div class="temperature-track"><span id="remoconTrack"></span></div></div><div class="roomherofooter"><span id="request">CH demand: —</span><span>eBUS regulator</span></div></article>
+ </div></section>
+ 
+<section id="roomSection"><div class="heading roomsheading"><h2>Rooms</h2><span class="secondary" id="roomsSummary">Sonoff TRVZB · Zigbee</span></div><div class="roomgrid" id="rooms"><div class="skeleton">Waiting for Zigbee2MQTT reports…</div></div></section>
+
+</div>
+<nav class="bottomnav" aria-label="Navigation">
+<a class="active" href="/"><b>⌂</b>Overview</a>
+<a href="#roomSection">Rooms</a>
+<a href="/diagnostics"><b>↗</b>Diagnostics</a></nav>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>typeof v==='number'&&Number.isFinite(v)?v:NaN;
+const fixed=(v,d=1)=>Number.isFinite(num(v))?v.toFixed(d):'—';
+const unit=(v,u,d=1)=>Number.isFinite(num(v))?fixed(v,d)+u:'—';
+const percent=v=>Number.isFinite(num(v))?Math.max(4,Math.min(100,((v-12)/14)*100)):0;
+function text(id,v){$(id).textContent=v}
+function dot(id,ok){$(id).className='dot '+(ok?'ok':'no')}
+function roomCard(r) {
+ const fresh=r.fresh===true, trvFresh=r.trv_fresh===true, heating=trvFresh&&(r.running==='heat'||r.running==='heating');
+ const state=trvFresh?(heating?'Heating':r.running==='idle'?'Idle':'State unknown'):'TRV stale / unknown';
+ const current=fresh?r.temperature:null;
+ return '<article class="trv-circle '+(!fresh||!trvFresh?'stale':heating?'heating':'')+'">'+
+ '<div class="trv-name">'+esc(r.name)+'</div><span class="pill '+(!trvFresh?'old':heating?'hot':'')+'">'+esc(state)+'</span>'+
+ '<div class="trv-caption">'+(fresh?'Wall sensor':r.temperature_source?'Wall sensor unavailable':'Wall sensor not configured')+'</div><div class="trv-current mono">'+fixed(current)+'<small>'+(Number.isFinite(num(current))?'°C':'')+'</small></div>'+
+ '<div class="trv-setrow"><div class="trv-target">Setpoint: <b>'+unit(trvFresh?r.target:null,'°C')+'</b></div></div>'+
+ '<div class="trv-readings"><div><strong>'+unit(trvFresh?r.local:null,'°C')+'</strong><small>TRV sensor</small></div>'+
+ '<div><strong class="humidity">'+unit(r.humidity,'%',0)+'</strong><small>Humidity</small></div></div>'+
+ '<div class="trv-footer"><span>TRV battery '+unit(r.battery,'%',0)+'</span><span>'+esc(fresh?'Wall '+(r.retained?'retained':'reported'):'No ambient reading')+'</span></div></article>';
+}
+function applyState(d) {
+ const b=d.boiler||{}, e=d.energy||{}, rooms=Array.isArray(d.rooms)?d.rooms:[];
+ dot('ebusDot',d.ebus_connected===true);dot('mqttDot',d.mqtt_connected===true);
+ text('modeNotice',d.demo?'DEMO · Simulated example data — no devices connected':
+   'READ ONLY · Local telemetry · Received time is not necessarily sensor sample time');
+ const flame=b.flame==='on', circulating=b.status==='circulating';
+ const statuses={heating:'Central heating',circulating:'Circulation',standby:'Standby',idle:'Idle','heating hot water':'Hot water','water tank':'Hot water'};
+ text('boilerStatus',statuses[b.status]||b.status||'No data');
+ text('boilerIcon',flame?'🔥':circulating?'↻':'♨');
+ text('boilerDetail',flame?'Burner active':circulating?'Circulation pump reported active':b.flame==='off'?'Burner off':'Burner state unknown');
+ text('power',unit(b.power,' kW'));text('flow',unit(b.flow,'°C'));text('return',unit(b.return,'°C'));
+ text('delta',Number.isFinite(num(b.flow))&&Number.isFinite(num(b.return))?unit(b.flow-b.return,' K'):'—');
+ text('pump',unit(b.pump,'%',0));text('dhwCurrent',unit(b.dhw_current,'°C'));text('dhwTarget',unit(b.dhw_target,'°C'));
+ const remoconValid=Number.isFinite(num(e.room_temperature))&&e.room_temperature>=-20&&e.room_temperature<=60;
+ if(e.remocon_connected===false) $('remocon').innerHTML='<small style="font-size:22px">Not connected</small>';
+ else if(e.remocon_connected===true&&remoconValid) $('remocon').innerHTML=fixed(e.room_temperature)+'<small>°C</small>';
+ else $('remocon').innerHTML='<small style="font-size:22px">No valid data</small>';
+ $('remoconTrack').style.width=e.remocon_connected===true&&remoconValid?percent(e.room_temperature)+'%':'0%';
+ text('z1',unit(e.setpoint,'°C'));
+ text('request','CH demand: '+(Array.isArray(e.request)&&e.request.length?e.request.map((s,i)=>'Z'+(i+1)+' '+(typeof s==='string'?s.toUpperCase():'—')).join(' · '):'—'));
+ const primary=rooms.find(r=>r.name===d.primary_room);
+ text('primaryLabel',primary?'WALL SENSOR · '+primary.name:'WALL SENSOR');
+ text('primaryTrv',primary&&primary.fresh?unit(primary.temperature,'°C'):'—');
+ text('roomsSummary',rooms.length+' configured rooms · read-only');
+ $('rooms').innerHTML=rooms.length?rooms.map(roomCard).join(''):'<div class="skeleton">No rooms configured. Add device topics to your local configuration.</div>';
+ text('lastUpdate',d.observed_at?'Snapshot received '+new Date(d.observed_at*1000).toLocaleTimeString('en-GB'):'No boiler snapshot received');
+}
+let fetching=false;
+async function refresh(){
+ if(fetching)return;fetching=true;
+ try{
+  const response=await fetch('/api/state',{cache:'no-store',signal:AbortSignal.timeout(8500)});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  applyState(await response.json());
+  $('error').style.display='none';
+ }catch(err){
+  $('error').style.display='block';text('error','Update failed. Previous values may be stale: '+err.message);
+  dot('ebusDot',false);dot('mqttDot',false);text('lastUpdate','No new reading');
+ }finally{fetching=false}
+}
+refresh();setInterval(refresh,10000);
+</script></body></html>

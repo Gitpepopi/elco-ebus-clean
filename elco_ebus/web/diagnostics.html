@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heating diagnostics</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1322;color:#eaf1fa;font:15px system-ui}
+main{max-width:1100px;margin:auto;padding:18px 14px 100px}
+h1{font-size:25px;margin-bottom:5px}
+h2{font-size:18px;margin:26px 0 12px}
+.muted{color:#93a7bf;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{padding:15px;background:#142238;border:1px solid #263850;border-radius:15px;min-width:0}
+.value{font-size:25px;font-weight:700;margin-top:5px}
+.green{color:#4ade80}.red{color:#fb7185}.blue{color:#60a5fa}
+select{background:#142238;color:white;padding:11px;border:1px solid #344863;border-radius:10px}
+canvas{width:100%;height:230px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #263850}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101d30;display:flex;justify-content:space-around;padding:18px 5px;border-top:1px solid #30435b}
+nav a{color:#9eb4cf;text-decoration:none;font-size:12px}
+nav a.active{color:#66caff}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+
+<style id="elco-nav-fix-v11">
+.bottomnav {
+    grid-template-columns: repeat(4, minmax(0,1fr));
+}
+.bottomnav a, body > nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    font-size: 11px;
+}
+.bottomnav a b, body > nav a b {
+    font-size: 21px;
+    line-height: 26px;
+}
+</style>
+<style>
+main{max-width:1000px} h1{margin-top:5px} h2{margin:22px 0 10px} .value{font-size:clamp(17px,2.4vw,25px);overflow-wrap:anywhere} .card{padding:14px} .summary{margin-top:12px;padding:18px;border:1px solid #334961;border-radius:15px;background:#142238} .summary strong{font-size:19px;display:block;margin:4px 0 8px} .amber{color:#fbbf24} .sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap} .sectionhead h2{margin:0} details{margin-top:22px;border:1px solid #263850;border-radius:15px;background:#101d30;padding:14px} summary{cursor:pointer;font-weight:650;padding:5px;user-select:none} .scroll{overflow-x:auto} #ses360Events p{margin:8px 0;overflow-wrap:anywhere} .smallgrid .value{font-size:18px} .note{color:#93a7bf;font-size:12px;margin:8px 0} .warning{color:#fbbf24} .statusline{margin:6px 0} [hidden]{display:none!important} @media(max-width:500px){main{padding:14px 10px 100px}.card{padding:11px}td,th{padding:8px 4px;font-size:12px}}
+</style><style>
+main{max-width:1000px}.panel{background:#101d30;border:1px solid #263850;border-radius:16px;padding:14px;margin:16px 0}.panel h2{margin:0 0 12px}.panel h3{font-size:15px;margin:16px 0 10px}.compactgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.water{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.water .value{font-size:clamp(23px,4vw,32px)}.water .limit{border-top:1px solid #344863;margin-top:12px;padding-top:9px}.water .gap{margin-top:7px;font-size:14px}.line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.history{overflow:auto;max-height:460px;margin-top:12px}.history table{min-width:680px}.history th{position:sticky;top:0;background:#142238;z-index:1}.history td{white-space:nowrap;font-variant-numeric:tabular-nums}.value{font-variant-numeric:tabular-nums}.status{border-top:1px solid #344863;margin-top:12px;padding-top:12px}.status p{margin:5px 0}.compactgrid .card{padding:10px}.compactgrid .value{font-size:clamp(17px,3vw,23px)}@media(min-width:760px){.compactgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}nav{z-index:5}
+</style></head><body><main>
+<h1>Heating diagnostics</h1><div class="muted" id="mode">ELCO eBUS · Read-only diagnostics</div>
+<section class="panel"><h2>Boiler control and parameters</h2><div class="compactgrid" id="state"></div><h3>Control Dynamic · cooling analysis</h3><div class="compactgrid" id="targets"></div><div class="water" id="water" style="margin-top:9px"></div><div class="status"><p id="reason">Waiting for data…</p><p id="ready" class="muted"></p><p id="controlAge" class="muted"></p><p id="monitorAge" class="muted"></p></div><p class="note">Snapshot time does not guarantee the freshness of each eBUS telegram. Temperature thresholds are illustrative, not restart instructions.</p></section>
+
+<section class="panel" id="boilerErrors">
+  <h2>ELCO – errors and warnings</h2>
+  <div class="card">
+    <strong id="elcoErrorLatest">Waiting for data…</strong>
+    <p id="elcoErrorStatus" class="note"></p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Code</th>
+            <th>bar*</th>
+            <th>Flow*</th>
+            <th>Return*</th>
+          </tr>
+        </thead>
+        <tbody id="elcoErrorRows"></tbody>
+      </table>
+    </div>
+    <p class="note">
+      * Values at the time of observation.
+      The last recorded error does not necessarily indicate an active fault.
+    </p>
+  </div>
+</section>
+<section class="panel" id="pressurePanel">
+  <div class="sectionhead">
+    <h2>Heating system pressure</h2>
+    <select id="pressurePeriod" aria-label="Pressure history period">
+      <option value="1">1 hour</option>
+      <option value="6">6 hours</option>
+      <option value="24" selected>24 hours</option>
+      <option value="48">48 hours</option>
+      <option value="168">7 days</option>
+    </select>
+  </div>
+
+  <div class="compactgrid" id="pressureStats"
+       style="margin-top:12px"></div>
+
+  <div class="statusline muted" id="pressureAge">
+    Waiting for measurement…
+  </div>
+
+  <canvas id="pressureChart"
+          style="width:100%;height:220px">
+  </canvas>
+
+  <p class="note" id="pressureNote"></p>
+</section>
+<section class="panel"><div class="sectionhead"><h2>Burner statistics</h2><select id="period" aria-label="Statistics and history period"><option value="1">1 hour</option><option value="2">2 hours</option><option value="6" selected>6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option><option value="48">48 hours</option><option value="168">7 days</option></select></div><div id="stats" class="compactgrid" style="margin-top:12px"></div><p id="statsNote" class="note"></p></section>
+<section class="panel"><h2>Burner cycle history</h2><div id="historyStatus" class="muted">Loading…</div><div class="history"><table><thead><tr><th>Start</th><th>End</th><th>Duration</th><th>Pause</th><th>Return</th><th>CH target</th><th>Peak flow</th></tr></thead><tbody id="cycles"></tbody></table></div><p class="note">CH and DHW combined. Red: under 60 s; green: at least 10 min. Completed cycles in the selected period.</p></section>
+
+</main><nav>
+<a href="/"><b>⌂</b>Home</a>
+
+
+<a href="/diagnostics" class="active"><b>↗</b>Diagnostics</a>
+</nav>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+const fmt=(v,u='')=>num(v)==null?'—':v.toFixed(1)+' '+u;
+const bar=v=>num(v)==null?'—':v.toFixed(2)+' bar';
+const duration=v=>num(v)==null||v<0?'—':[Math.floor(v/3600),Math.floor(v%3600/60),Math.floor(v%60)].map(n=>String(n).padStart(2,'0')).join(':');
+const stamp=t=>num(t)==null?'—':new Date(t*1000).toLocaleString('en-GB');
+const clock=t=>num(t)==null?'—':new Date(t*1000).toLocaleTimeString('en-GB');
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text!=null)e.textContent=text;return e;}
+function tile(label,value,color=''){const e=el('div','card');e.append(el('div','muted',label),el('div','value '+color,value));return e;}
+function tiles(id,items){$(id).replaceChildren(...items.map(x=>tile(...x)));}
+function render(d){
+ const s=d.state||{}, b=s.boiler||{}, e=s.energy||{}, c=d.control||{};
+ const demo=s.demo===true, h=d.history, stats=h?.stats||{}, p=d.pressure;
+ $('mode').textContent=demo?'DEMO · Synthetic data · No boiler or MQTT connection':'ELCO eBUS · Read-only diagnostics';
+ $('mode').className=demo?'amber':'muted';
+ tiles('state',[
+ ['Service mode',demo?'DEMO':'Read-only',demo?'amber':'blue'],['Heat request',Array.isArray(e.request)?e.request.map(x=>x??'—').join(' / '):'—'],
+ ['Burner',b.flame==='on'?'Running':b.flame==='off'?'Off':'—',b.flame==='on'?'green':''],
+ ['Heating lockout','Not controlled'],['State duration','—'],['Burner power',fmt(b.power,'kW')],['Pump',fmt(b.pump,'%')],
+ ['Delta T',fmt(num(b.flow)!=null&&num(b.return)!=null?b.flow-b.return:null,'K')]]);
+ tiles('targets', [['ELCO CH target',fmt(c.target,'°C')],['Dynamic target',fmt(c.dynamic_target,'°C')],['Target source',c.source??'—']]);
+ function water(label,value,limit){const card=tile(label,fmt(value,'°C'));card.append(el('div','muted',num(value)==null?'No data':demo?'Synthetic sample':'Gateway snapshot'));const block=el('div','limit');block.append(el('div','muted','Example cooling limit'),el('div','value',fmt(limit,'°C')));const diff=num(value)!=null&&num(limit)!=null?value-limit:null;block.append(el('div','gap '+(diff==null?'muted':diff>0?'amber':'green'),diff==null?'No comparison':diff>0?'Above limit by '+fmt(diff,'K'):diff<0?'Below limit by '+fmt(-diff,'K'):'Limit reached'));card.append(block);return card;}
+ $('water').replaceChildren(water('Flow (VL)',b.flow,c.flow_limit),water('Return (RL)',b.return,c.return_limit));
+ $('reason').textContent=demo?'Illustration of the cooling comparison used during research. No actuator commands.':'Cooling controller not included in this read-only project.';
+ $('ready').textContent='Automatic restart readiness: not evaluated';
+ $('controlAge').textContent=demo?'Simulated thresholds only':'Control service: not connected';
+ $('monitorAge').textContent='Snapshot: '+stamp(s.observed_at)+(demo?' · synthetic':s.ebus_connected?' · gateway response':' · no gateway data');
+ $('elcoErrorLatest').textContent=demo?'Example log: no entries':'Error register unavailable';
+ $('elcoErrorStatus').textContent=demo?'Synthetic empty log; not a real fault check.':'No validated error register is configured.';
+ $('elcoErrorRows').replaceChildren();
+ tiles('pressureStats',[['Current pressure',bar(p?.current)],['Minimum',bar(p?.min)],['Maximum',bar(p?.max)],['Change',bar(p?.trend)]]);
+ $('pressureAge').textContent=p?'Synthetic pressure history · '+d.pressure_hours+' h':'No pressure telemetry available';
+ $('pressureNote').textContent=p?'Illustration only; not a measurement.':'A validated pressure register and history collector are required.';
+ drawPressure(p?.points||[]);
+ const total=num(stats.cycles),short=num(stats.short);
+ tiles('stats',[['Ignitions',stats.ignitions??'—'],['Completed cycles',total??'—'],['Short cycles <60 s',short??'—',short>0?'amber':''],['Short-cycle share',total>0&&short!=null?fmt(100*short/total,'%'):'—'],['Average cycle',duration(stats.average)],['Longest cycle',duration(stats.longest)],['Burner duty',fmt(stats.duty,'%')],['Data gaps',h?.gaps??'—']]);
+ $('statsNote').textContent=h?'Synthetic CH and DHW example · observation '+duration(h.observed_seconds):'No burner history collector configured. Snapshot polling cannot establish short-cycle statistics.';
+ $('cycles').replaceChildren(...(h?.cycles||[]).map(v=>{const tr=el('tr',v.seconds<60?'red':v.seconds>=600?'green':'');for(const t of [stamp(v.start),clock(v.end),duration(v.seconds),duration(v.pause),fmt(v.return_start,'°C'),fmt(v.target,'°C'),fmt(v.peak,'°C')])tr.append(el('td','',t));return tr;}));
+ $('historyStatus').textContent=h?'Synthetic completed cycles: '+h.cycles.length:'Cycle history unavailable';
+}
+let lastPoints=[];
+function drawPressure(points){
+ lastPoints=points;
+ const canvas=$('pressureChart'), w=canvas.clientWidth||300, h=220, ratio=window.devicePixelRatio||1;
+ canvas.width=w*ratio;canvas.height=h*ratio;
+ const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);ctx.font='11px system-ui';ctx.fillStyle='#93a7bf';
+ if(!points.length){ctx.textAlign='center';ctx.fillText('No pressure history',w/2,h/2);return;}
+ const vals=points.map(p=>p.value),lo=Math.floor((Math.min(...vals)-.05)*10)/10,hi=Math.ceil((Math.max(...vals)+.05)*10)/10;
+ const left=48,right=w-12,top=14,bottom=h-30;
+ for(let i=0;i<=4;i++){const y=top+(bottom-top)*i/4;ctx.strokeStyle='#344863';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillText((hi-(hi-lo)*i/4).toFixed(2),5,y+4);}
+ ctx.strokeStyle='#60a5fa';ctx.lineWidth=2;ctx.beginPath();
+ points.forEach((p,i)=>{const x=left+(right-left)*i/(points.length-1),y=top+(hi-p.value)/(hi-lo)*(bottom-top);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+ ctx.fillText(stamp(points[0].ts),left,h-9);ctx.textAlign='right';ctx.fillText(clock(points.at(-1).ts),right,h-9);
+}
+let seq=0;
+async function refresh(){const id=++seq;try{const r=await fetch('/api/diagnostics?hours='+$('period').value+'&pressure_hours='+$('pressurePeriod').value,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(id===seq)render(data);}catch(e){if(id===seq){render({});$('mode').textContent='Diagnostic data unavailable: '+e.message;}}}
+$('period').addEventListener('change',refresh);$('pressurePeriod').addEventListener('change',refresh);window.addEventListener('resize',()=>drawPressure(lastPoints));refresh();setInterval(refresh,10000);
+</script>
+</body></html>
